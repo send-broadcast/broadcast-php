@@ -144,7 +144,7 @@ final class ResourcesTest extends TestCase
 
     // --- Broadcasts ---------------------------------------------------------
 
-    public function testBroadcastsCrudIsUnwrapped(): void
+    public function testBroadcastsCrudIsWrapped(): void
     {
         $client = $this->client();
 
@@ -155,10 +155,11 @@ final class ResourcesTest extends TestCase
         self::assertSame('/api/v1/broadcasts/5', $this->http->last()['path']);
 
         $client->broadcasts->create(['subject' => 'Hello']);
-        self::assertSame(['subject' => 'Hello'], $this->http->last()['body']);
+        self::assertSame(['broadcast' => ['subject' => 'Hello']], $this->http->last()['body']);
 
         $client->broadcasts->update(5, ['subject' => 'Edited']);
         self::assertSame('PATCH', $this->http->last()['method']);
+        self::assertSame(['broadcast' => ['subject' => 'Edited']], $this->http->last()['body']);
 
         $client->broadcasts->delete(5);
         self::assertSame('DELETE', $this->http->last()['method']);
@@ -197,6 +198,31 @@ final class ResourcesTest extends TestCase
     }
 
     // --- Sequences ----------------------------------------------------------
+
+    public function testWrappedBodiesAreSentUnchanged(): void
+    {
+        $client = $this->client();
+
+        $client->broadcasts->create(['broadcast' => ['subject' => 'Hello']]);
+        self::assertSame(['broadcast' => ['subject' => 'Hello']], $this->http->last()['body']);
+
+        $client->sequences->createStep(3, ['sequence_step' => ['subject' => 'Day 1']]);
+        self::assertSame(['sequence_step' => ['subject' => 'Day 1']], $this->http->last()['body']);
+    }
+
+    public function testTaggifyListAndEmailHeadersLandInsideTheWrapper(): void
+    {
+        $client = $this->client();
+
+        $client->broadcasts->update(5, ['taggify_list' => 'a,b', 'email_headers' => ['X-Foo' => 'bar']]);
+        self::assertSame(
+            ['broadcast' => ['taggify_list' => 'a,b', 'email_headers' => ['X-Foo' => 'bar']]],
+            $this->http->last()['body']
+        );
+
+        $client->sequences->updateStep(3, 9, ['taggify_list' => 'x']);
+        self::assertSame(['sequence_step' => ['taggify_list' => 'x']], $this->http->last()['body']);
+    }
 
     public function testSequencesCrudAndSteps(): void
     {
@@ -243,9 +269,17 @@ final class ResourcesTest extends TestCase
 
         $client->sequences->createStep(3, ['subject' => 'Day 1']);
         self::assertSame('POST', $this->http->last()['method']);
+        self::assertSame(['sequence_step' => ['subject' => 'Day 1']], $this->http->last()['body']);
 
         $client->sequences->updateStep(3, 9, ['subject' => 'Day 2']);
         self::assertSame('PATCH', $this->http->last()['method']);
+        self::assertSame(['sequence_step' => ['subject' => 'Day 2']], $this->http->last()['body']);
+
+        $client->sequences->create(['label' => 'Welcome']);
+        self::assertSame(['sequence' => ['label' => 'Welcome']], $this->http->last()['body']);
+
+        $client->sequences->update(3, ['label' => 'Hi']);
+        self::assertSame(['sequence' => ['label' => 'Hi']], $this->http->last()['body']);
 
         $client->sequences->moveStep(3, 9, 4);
         self::assertSame('/api/v1/sequences/3/steps/9/move', $this->http->last()['path']);
@@ -593,7 +627,7 @@ final class ResourcesTest extends TestCase
     {
         $client = $this->client([], ['broadcastChannelId' => 42]);
         $client->broadcasts->create(['subject' => 'Hi']);
-        self::assertSame(['subject' => 'Hi', 'broadcast_channel_id' => 42], $this->http->last()['body']);
+        self::assertSame(['broadcast' => ['subject' => 'Hi'], 'broadcast_channel_id' => 42], $this->http->last()['body']);
     }
 
     public function testAnExplicitChannelIdWins(): void

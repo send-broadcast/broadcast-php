@@ -17,16 +17,28 @@ final class Broadcasts extends BaseResource
         return $this->httpGet("/api/v1/broadcasts/{$id}");
     }
 
-    /** @param array<string,mixed> $attrs */
+    /**
+     * The client nests the attributes under `broadcast`, because the API reads them with
+     * `params.require(:broadcast)` and Rails drops keys that are not model columns
+     * (such as `taggify_list` and `email_headers`) from a flat body without an error. A body that already has `broadcast` is sent as is.
+     *
+     * @param array<string,mixed> $attrs
+     */
     public function create(array $attrs): mixed
     {
-        return $this->httpPost('/api/v1/broadcasts', $attrs);
+        return $this->httpPost('/api/v1/broadcasts', self::wrap('broadcast', $attrs));
     }
 
-    /** @param array<string,mixed> $attrs */
+    /**
+     * The client nests the attributes under `broadcast`, because the API reads them with
+     * `params.require(:broadcast)` and Rails drops keys that are not model columns
+     * (such as `taggify_list` and `email_headers`) from a flat body without an error. A body that already has `broadcast` is sent as is.
+     *
+     * @param array<string,mixed> $attrs
+     */
     public function update(string|int $id, array $attrs): mixed
     {
-        return $this->httpPatch("/api/v1/broadcasts/{$id}", $attrs);
+        return $this->httpPatch("/api/v1/broadcasts/{$id}", self::wrap('broadcast', $attrs));
     }
 
     public function delete(string|int $id): mixed

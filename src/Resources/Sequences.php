@@ -17,16 +17,28 @@ final class Sequences extends BaseResource
         return $this->httpGet("/api/v1/sequences/{$id}", $includeSteps ? ['include_steps' => true] : []);
     }
 
-    /** @param array<string,mixed> $attrs */
+    /**
+     * The client nests the attributes under `sequence`, because the API reads them with
+     * `params.require(:sequence)` and Rails drops keys that are not model columns
+     * (such as non-column attributes) from a flat body without an error. A body that already has `sequence` is sent as is.
+     *
+     * @param array<string,mixed> $attrs
+     */
     public function create(array $attrs): mixed
     {
-        return $this->httpPost('/api/v1/sequences', $attrs);
+        return $this->httpPost('/api/v1/sequences', self::wrap('sequence', $attrs));
     }
 
-    /** @param array<string,mixed> $attrs */
+    /**
+     * The client nests the attributes under `sequence`, because the API reads them with
+     * `params.require(:sequence)` and Rails drops keys that are not model columns
+     * (such as non-column attributes) from a flat body without an error. A body that already has `sequence` is sent as is.
+     *
+     * @param array<string,mixed> $attrs
+     */
     public function update(string|int $id, array $attrs): mixed
     {
-        return $this->httpPatch("/api/v1/sequences/{$id}", $attrs);
+        return $this->httpPatch("/api/v1/sequences/{$id}", self::wrap('sequence', $attrs));
     }
 
     public function delete(string|int $id): mixed
@@ -47,7 +59,7 @@ final class Sequences extends BaseResource
      */
     public function addSubscriber(string|int $sequenceId, array $attrs): mixed
     {
-        $body = is_array($attrs['subscriber'] ?? null) ? $attrs : ['subscriber' => $attrs];
+        $body = self::wrap('subscriber', $attrs);
 
         return $this->httpPost("/api/v1/sequences/{$sequenceId}/add_subscriber", $body);
     }
@@ -81,16 +93,28 @@ final class Sequences extends BaseResource
         return $this->httpGet("/api/v1/sequences/{$sequenceId}/steps/{$stepId}");
     }
 
-    /** @param array<string,mixed> $attrs */
+    /**
+     * The client nests the attributes under `sequence_step`, because the API reads them with
+     * `params.require(:sequence_step)` and Rails drops keys that are not model columns
+     * (such as `taggify_list`) from a flat body without an error. A body that already has `sequence_step` is sent as is.
+     *
+     * @param array<string,mixed> $attrs
+     */
     public function createStep(string|int $sequenceId, array $attrs): mixed
     {
-        return $this->httpPost("/api/v1/sequences/{$sequenceId}/steps", $attrs);
+        return $this->httpPost("/api/v1/sequences/{$sequenceId}/steps", self::wrap('sequence_step', $attrs));
     }
 
-    /** @param array<string,mixed> $attrs */
+    /**
+     * The client nests the attributes under `sequence_step`, because the API reads them with
+     * `params.require(:sequence_step)` and Rails drops keys that are not model columns
+     * (such as `taggify_list`) from a flat body without an error. A body that already has `sequence_step` is sent as is.
+     *
+     * @param array<string,mixed> $attrs
+     */
     public function updateStep(string|int $sequenceId, string|int $stepId, array $attrs): mixed
     {
-        return $this->httpPatch("/api/v1/sequences/{$sequenceId}/steps/{$stepId}", $attrs);
+        return $this->httpPatch("/api/v1/sequences/{$sequenceId}/steps/{$stepId}", self::wrap('sequence_step', $attrs));
     }
 
     /** Reorders a step to sit directly after $underId. */

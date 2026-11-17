@@ -9,6 +9,11 @@ All notable changes to this project will be documented in this file.
 - `sequences->addSubscriber` and `sequences->removeSubscriber` sent an unwrapped body (`['email' => ...]`), and the
   server answered 400. The client now sends `['subscriber' => ['email' => ..., 'first_name' => ..., 'last_name' => ...]]`.
   The call signatures do not change; an array that already has `subscriber` is sent as is.
+- `broadcasts->create` and `update`, `sequences->create` and `update`, and `sequences->createStep` and `updateStep` sent
+  a flat body. The server reads `params.require(:broadcast)`, `:sequence` and `:sequence_step`, and dropped
+  `taggify_list` (broadcasts, steps) and `email_headers` (broadcasts) without an error. The client now nests the
+  attributes under `broadcast`, `sequence` and `sequence_step`. The call signatures do not change; an array that
+  already has the wrapper key is sent as is.
 
 ## [0.10.0] - 2026-11-11
 

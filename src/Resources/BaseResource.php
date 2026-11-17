@@ -90,6 +90,18 @@ abstract class BaseResource
     }
 
     /**
+     * Nest attributes under the resource key the API reads with `params.require(:key)`.
+     * A body that already has an array under `$key` is returned unchanged.
+     *
+     * @param array<string,mixed> $attrs
+     * @return array<string,mixed>
+     */
+    protected static function wrap(string $key, array $attrs): array
+    {
+        return is_array($attrs[$key] ?? null) ? $attrs : [$key => $attrs];
+    }
+
+    /**
      * Validate an idempotency key and turn it into the Idempotency-Key header.
      *
      * @return array<string,string>
