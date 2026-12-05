@@ -261,6 +261,10 @@ final class ResourcesTest extends TestCase
         $client->sequences->listSubscribers(3, 2);
         self::assertSame('2', $this->http->last()['query']['page']);
 
+        $client->sequences->diagnostics(3);
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/sequences/3/diagnostics', $this->http->last()['path']);
+
         $client->sequences->listSteps(3);
         self::assertSame('/api/v1/sequences/3/steps', $this->http->last()['path']);
 

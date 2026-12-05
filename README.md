@@ -200,6 +200,7 @@ $client->broadcasts->statisticsLinks($id);
 $client->sequences->get($id, includeSteps: true);
 $client->sequences->addSubscriber($id, ['email' => 'ada@example.com']);
 $client->sequences->removeSubscriber($id, 'ada@example.com');
+$client->sequences->diagnostics($id); // Broadcast 3.13+: backlog, server room, errors, findings
 $client->sequences->createStep($id, ['subject' => 'Day 1']);
 $client->sequences->moveStep($id, $stepId, $underId);
 ```

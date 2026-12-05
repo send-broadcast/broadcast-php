@@ -78,6 +78,12 @@ final class Sequences extends BaseResource
         return $this->httpGet("/api/v1/sequences/{$sequenceId}/list_subscribers", ['page' => $page]);
     }
 
+    /** Why subscribers do or do not get the sequence email, in one read (Broadcast 3.13+). */
+    public function diagnostics(string|int $sequenceId): mixed
+    {
+        return $this->httpGet("/api/v1/sequences/{$sequenceId}/diagnostics");
+    }
+
     // --- Steps ---
     //
     // Steps hang off the sequences resource rather than a top-level one,
