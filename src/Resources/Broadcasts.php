@@ -80,4 +80,13 @@ final class Broadcasts extends BaseResource
     {
         return $this->httpGet("/api/v1/broadcasts/{$id}/statistics/links", $params);
     }
+
+    /**
+     * Why a broadcast is slow, stuck or failing: progress, pacing, errors,
+     * server room, an estimate and findings (Broadcast 3.13+).
+     */
+    public function diagnostics(string|int $id): mixed
+    {
+        return $this->httpGet("/api/v1/broadcasts/{$id}/diagnostics");
+    }
 }

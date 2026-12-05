@@ -76,6 +76,15 @@ final class EmailServers extends BaseResource
     }
 
     /**
+     * The hourly limit used by email type, room left per type, a provider
+     * block, what waits for room, and findings (Broadcast 3.13+).
+     */
+    public function usage(string|int $id): mixed
+    {
+        return $this->httpGet("/api/v1/email_servers/{$id}/usage");
+    }
+
+    /**
      * @param array<string,mixed> $attrs
      * @return array<string,mixed>
      */

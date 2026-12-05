@@ -40,6 +40,17 @@ final class ResourcesTest extends TestCase
         self::assertSame('/api/v1/prime', $this->http->last()['path']);
         $client->channels();
         self::assertSame('/api/v1/channels', $this->http->last()['path']);
+        $client->channelHealth();
+        self::assertSame('/api/v1/channel_health', $this->http->last()['path']);
+    }
+
+    /** Broadcast 3.13: what is wrong in the channel. */
+    public function testChannelHealth(): void
+    {
+        $client = $this->client();
+        $client->discovery->channelHealth();
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/channel_health', $this->http->last()['path']);
     }
 
     /** Broadcast 3.1: every channel for an admin token, its own for a channel token. */
@@ -195,6 +206,10 @@ final class ResourcesTest extends TestCase
 
         $client->broadcasts->statisticsLinks(5);
         self::assertSame('/api/v1/broadcasts/5/statistics/links', $this->http->last()['path']);
+
+        $client->broadcasts->diagnostics(5);
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/broadcasts/5/diagnostics', $this->http->last()['path']);
     }
 
     // --- Sequences ----------------------------------------------------------
@@ -264,6 +279,20 @@ final class ResourcesTest extends TestCase
         $client->sequences->diagnostics(3);
         self::assertSame('GET', $this->http->last()['method']);
         self::assertSame('/api/v1/sequences/3/diagnostics', $this->http->last()['path']);
+
+        // Broadcast 3.13 filters, sent only when given; booleans go as true/false.
+        $client->sequences->listSubscribers(3, status: 'active', stepId: 5, waitingForRoom: true);
+        self::assertSame('/api/v1/sequences/3/list_subscribers', $this->http->last()['path']);
+        self::assertSame(
+            ['page' => '1', 'status' => 'active', 'step_id' => '5', 'waiting_for_room' => 'true'],
+            $this->http->last()['query']
+        );
+
+        $client->sequences->listSubscribers(3, waitingForRoom: false);
+        self::assertSame(['page' => '1', 'waiting_for_room' => 'false'], $this->http->last()['query']);
+
+        $client->sequences->listSubscribers(3);
+        self::assertSame(['page' => '1'], $this->http->last()['query']);
 
         $client->sequences->listSteps(3);
         self::assertSame('/api/v1/sequences/3/steps', $this->http->last()['path']);
@@ -436,6 +465,10 @@ final class ResourcesTest extends TestCase
 
         $client->emailServers->copyToChannel(8, 42);
         self::assertSame(['target_channel_id' => 42], $this->http->last()['body']);
+
+        $client->emailServers->usage(8);
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/email_servers/8/usage', $this->http->last()['path']);
     }
 
     public function testUpdateStripsBulletMaskedCredentials(): void

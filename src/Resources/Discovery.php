@@ -39,6 +39,15 @@ final class Discovery extends BaseResource
         return $this->httpGet('/api/v1/channels');
     }
 
+    /**
+     * What is wrong in the channel (Broadcast 3.13 or later). Each finding
+     * names the diagnostics call to make next.
+     */
+    public function channelHealth(): mixed
+    {
+        return $this->httpGet('/api/v1/channel_health');
+    }
+
     /** Full capability manifest: version, permissions, endpoint list, rate limit. */
     public function prime(): mixed
     {

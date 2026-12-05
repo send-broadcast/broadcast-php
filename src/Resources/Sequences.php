@@ -73,9 +73,30 @@ final class Sequences extends BaseResource
         return $this->httpDelete("/api/v1/sequences/{$sequenceId}/remove_subscriber", $body);
     }
 
-    public function listSubscribers(string|int $sequenceId, int $page = 1): mixed
-    {
-        return $this->httpGet("/api/v1/sequences/{$sequenceId}/list_subscribers", ['page' => $page]);
+    /**
+     * The filters (Broadcast 3.13+) are sent only when given: `status` (active,
+     * completed, paused, busy, error, removed), `stepId` (sent as `step_id`) and
+     * `waitingForRoom` (sent as `waiting_for_room=true|false`).
+     */
+    public function listSubscribers(
+        string|int $sequenceId,
+        int $page = 1,
+        ?string $status = null,
+        string|int|null $stepId = null,
+        ?bool $waitingForRoom = null,
+    ): mixed {
+        $query = ['page' => $page];
+        if ($status !== null) {
+            $query['status'] = $status;
+        }
+        if ($stepId !== null) {
+            $query['step_id'] = $stepId;
+        }
+        if ($waitingForRoom !== null) {
+            $query['waiting_for_room'] = $waitingForRoom;
+        }
+
+        return $this->httpGet("/api/v1/sequences/{$sequenceId}/list_subscribers", $query);
     }
 
     /** Why subscribers do or do not get the sequence email, in one read (Broadcast 3.13+). */

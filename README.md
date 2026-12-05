@@ -192,6 +192,7 @@ $client->broadcasts->cancelSchedule($id);
 $client->broadcasts->statistics($id);
 $client->broadcasts->statisticsTimeline($id);
 $client->broadcasts->statisticsLinks($id);
+$client->broadcasts->diagnostics($id); // Broadcast 3.13+: why it is slow, stuck or failing; findings
 ```
 
 ### Sequences
@@ -201,6 +202,8 @@ $client->sequences->get($id, includeSteps: true);
 $client->sequences->addSubscriber($id, ['email' => 'ada@example.com']);
 $client->sequences->removeSubscriber($id, 'ada@example.com');
 $client->sequences->diagnostics($id); // Broadcast 3.13+: backlog, server room, errors, findings
+// Filters (Broadcast 3.13+): status, stepId, waitingForRoom
+$client->sequences->listSubscribers($id, status: 'active', stepId: 5, waitingForRoom: true);
 $client->sequences->createStep($id, ['subject' => 'Day 1']);
 $client->sequences->moveStep($id, $stepId, $underId);
 ```
@@ -344,6 +347,10 @@ Another file type, or a file that is too large, throws `ValidationException`
 
 ### Email servers
 
+```php
+$client->emailServers->usage($id); // Broadcast 3.13+: hourly limit used by email type, room left, findings
+```
+
 **Credential redaction guard.** The API returns credentials bullet-masked
 (`••••••••`). A naive fetch-modify-save would write those bullets back and
 destroy a working SMTP password. `update()` strips any credential field whose
@@ -397,6 +404,7 @@ This is the only endpoint that accepts `Idempotency-Key`.
 ```php
 $client->whoami();   // token identity and permissions
 $client->status();   // channel readiness — check before a send
+$client->channelHealth(); // Broadcast 3.13+: what is wrong; findings name the next diagnostics call
 $client->prime();    // full capability manifest
 $client->skill();    // plain-text agent skill manifest (a string)
 ```

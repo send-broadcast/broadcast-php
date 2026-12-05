@@ -183,6 +183,11 @@ final class Client
         return $this->discovery->channels();
     }
 
+    public function channelHealth(): mixed
+    {
+        return $this->discovery->channelHealth();
+    }
+
     // --- Internal ---
 
     /**
