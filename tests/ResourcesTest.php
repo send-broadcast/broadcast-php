@@ -77,6 +77,22 @@ final class ResourcesTest extends TestCase
         self::assertSame('a@b.com', $this->http->last()['query']['email']);
     }
 
+    /** Broadcast 3.14: a subscriber's engagement history, by email or id. */
+    public function testSubscribersEngagement(): void
+    {
+        $client = $this->client();
+        $client->subscribers->engagement(email: 'a@b.com');
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/subscribers/engagement', $this->http->last()['path']);
+        self::assertSame(['email' => 'a@b.com'], $this->http->last()['query']);
+
+        $client->subscribers->engagement(id: 7, type: 'clicked', page: 2);
+        self::assertSame(['id' => '7', 'type' => 'clicked', 'page' => '2'], $this->http->last()['query']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $client->subscribers->engagement();
+    }
+
     public function testSubscribersCreateWrapsUnderSubscriber(): void
     {
         $client = $this->client();
@@ -210,6 +226,15 @@ final class ResourcesTest extends TestCase
         $client->broadcasts->diagnostics(5);
         self::assertSame('GET', $this->http->last()['method']);
         self::assertSame('/api/v1/broadcasts/5/diagnostics', $this->http->last()['path']);
+
+        // Broadcast 3.14: the email as sent; subscriber_id only when given.
+        $client->broadcasts->rendered(5);
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/broadcasts/5/rendered', $this->http->last()['path']);
+        self::assertSame([], $this->http->last()['query']);
+
+        $client->broadcasts->rendered(5, subscriberId: 42);
+        self::assertSame(['subscriber_id' => '42'], $this->http->last()['query']);
     }
 
     // --- Sequences ----------------------------------------------------------
@@ -520,6 +545,11 @@ final class ResourcesTest extends TestCase
 
         $client->webhookEndpoints->deliveries(1, ['page' => 2]);
         self::assertSame('/api/v1/webhook_endpoints/1/deliveries', $this->http->last()['path']);
+
+        // Broadcast 3.14: send a delivery again.
+        $client->webhookEndpoints->retryDelivery(1, 55);
+        self::assertSame('POST', $this->http->last()['method']);
+        self::assertSame('/api/v1/webhook_endpoints/1/deliveries/55/retry', $this->http->last()['path']);
     }
 
     public function testTransactionalCreateIsFlat(): void

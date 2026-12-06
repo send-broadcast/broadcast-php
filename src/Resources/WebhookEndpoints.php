@@ -48,4 +48,16 @@ final class WebhookEndpoints extends BaseResource
     {
         return $this->httpGet("/api/v1/webhook_endpoints/{$id}/deliveries", $params);
     }
+
+    /**
+     * Sends a delivery's event again now, as a new delivery with the same event
+     * id (so the receiver can drop a copy it already handled) and a new
+     * timestamp and signature. Returns the new delivery: status `queued`, or
+     * `held` while the endpoint is delayed. 422 when the endpoint is inactive
+     * or the plugin that sends the event is off (Broadcast 3.14+).
+     */
+    public function retryDelivery(string|int $id, string|int $deliveryId): mixed
+    {
+        return $this->httpPost("/api/v1/webhook_endpoints/{$id}/deliveries/{$deliveryId}/retry");
+    }
 }

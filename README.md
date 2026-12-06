@@ -167,6 +167,9 @@ deterministic, so retrying is pure latency.
 ```php
 $client->subscribers->list(['page' => 1, 'is_active' => true, 'tags' => ['vip']]);
 $client->subscribers->find('ada@example.com');
+// Broadcast 3.14+: sends, opens, clicks, bounces, complaints and unsubscribes, newest first; by email or id
+$client->subscribers->engagement(email: 'ada@example.com');
+$client->subscribers->engagement(id: 42, type: 'clicked', page: 2);
 $client->subscribers->create(['email' => 'ada@example.com']);
 $client->subscribers->update('ada@example.com', ['first_name' => 'Ada']);
 $client->subscribers->addTags('ada@example.com', ['beta']);
@@ -193,6 +196,8 @@ $client->broadcasts->statistics($id);
 $client->broadcasts->statisticsTimeline($id);
 $client->broadcasts->statisticsLinks($id);
 $client->broadcasts->diagnostics($id); // Broadcast 3.13+: why it is slow, stuck or failing; findings
+$client->broadcasts->rendered($id); // Broadcast 3.14+: the email as sent: subject, preheader, html, text
+$client->broadcasts->rendered($id, subscriberId: 42); // merge tags for that subscriber, not sample values
 ```
 
 ### Sequences
@@ -458,6 +463,14 @@ a decoded array changes the bytes and verification will fail.
 includes `subscribers.purged` and `subscribers.purge_failed`: a purge of the
 whole list sends one of these instead of a `subscriber.deleted` per subscriber.
 
+```php
+$client->webhookEndpoints->deliveries($endpointId, ['page' => 1]); // each item carries webhook_event_id
+// Broadcast 3.14+: send a delivery's event again now, as a new delivery with the same
+// event id (drop event ids you already handled) and a new timestamp and signature.
+// status is 'queued', or 'held' while the endpoint is delayed.
+$client->webhookEndpoints->retryDelivery($endpointId, $deliveryId);
+```
+
 ---
 
 ## Using Your Own HTTP Client
@@ -491,7 +504,7 @@ integration requires.
 | Templates | `templates_read` -- list, get, channel design | `templates_write` -- create, update, delete |
 | Opt-In Forms | `opt_in_forms_read` -- list, get, analytics | `opt_in_forms_write` -- create, update, delete, create_variant, duplicate |
 | Email Servers | `email_servers_read` -- list, get | `email_servers_write` -- create, update, delete, test_connection, copy_to_channel (admin) |
-| Webhook Endpoints | `webhook_endpoints_read` -- list, get, deliveries | `webhook_endpoints_write` -- create, update, delete, test |
+| Webhook Endpoints | `webhook_endpoints_read` -- list, get, deliveries | `webhook_endpoints_write` -- create, update, delete, test, retryDelivery |
 | Autopilot | `autopilot_read` -- list, get, runs | `autopilot_write` -- create, update, delete, activate, pause, deactivate, trigger_run |
 | Channel Settings | `channel_settings_read` -- channelSettings get, channelDesign get | `channel_settings_write` -- channelSettings update, channelDesign update |
 | File Assets | `file_assets_read` -- list, get | `file_assets_write` -- upload, uploadBase64, delete |

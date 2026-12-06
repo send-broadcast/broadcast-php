@@ -89,4 +89,21 @@ final class Broadcasts extends BaseResource
     {
         return $this->httpGet("/api/v1/broadcasts/{$id}/diagnostics");
     }
+
+    /**
+     * The email as the send builds it: subject, preheader, html (the whole
+     * document, with the footer, open pixel and tracked links) and text.
+     * `subscriberId` (sent as `subscriber_id`) runs the merge tags for that
+     * subscriber and needs the subscribers read permission too; without it the
+     * merge tags get the preview's sample values. Read-only (Broadcast 3.14+).
+     */
+    public function rendered(string|int $id, string|int|null $subscriberId = null): mixed
+    {
+        $query = [];
+        if ($subscriberId !== null) {
+            $query['subscriber_id'] = $subscriberId;
+        }
+
+        return $this->httpGet("/api/v1/broadcasts/{$id}/rendered", $query);
+    }
 }

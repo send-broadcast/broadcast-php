@@ -30,6 +30,40 @@ final class Subscribers extends BaseResource
     }
 
     /**
+     * A subscriber's sends, opens, clicks, bounces, complaints and
+     * unsubscribes in this channel, newest first, 250 per page (with
+     * `pagination`). Name the subscriber by `email` or `id`. `type` is one of
+     * sent, delivered, opened, machine_opened, clicked, bot_clicked, bounced,
+     * complained, unsubscribed (Broadcast 3.14+).
+     */
+    public function engagement(
+        ?string $email = null,
+        string|int|null $id = null,
+        ?string $type = null,
+        ?int $page = null,
+    ): mixed {
+        if ($email === null && $id === null) {
+            throw new \InvalidArgumentException('engagement needs email or id');
+        }
+
+        $query = [];
+        if ($email !== null) {
+            $query['email'] = $email;
+        }
+        if ($id !== null) {
+            $query['id'] = $id;
+        }
+        if ($type !== null) {
+            $query['type'] = $type;
+        }
+        if ($page !== null) {
+            $query['page'] = $page;
+        }
+
+        return $this->httpGet('/api/v1/subscribers/engagement', $query);
+    }
+
+    /**
      * Create or upsert a subscriber.
      *
      * Attributes are wrapped under `subscriber:`, except double_opt_in and
