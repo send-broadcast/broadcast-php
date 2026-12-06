@@ -347,6 +347,39 @@ final class ResourcesTest extends TestCase
         self::assertSame('DELETE', $this->http->last()['method']);
     }
 
+    public function testSequenceDraftsAndVersions(): void
+    {
+        $client = $this->client();
+
+        // Broadcast 3.14: the draft, publish and discard.
+        $client->sequences->draft(3);
+        self::assertSame('GET', $this->http->last()['method']);
+        self::assertSame('/api/v1/sequences/3/draft', $this->http->last()['path']);
+
+        $client->sequences->publish(3);
+        self::assertSame('POST', $this->http->last()['method']);
+        self::assertSame('/api/v1/sequences/3/publish', $this->http->last()['path']);
+
+        $client->sequences->discardDraft(3);
+        self::assertSame('DELETE', $this->http->last()['method']);
+        self::assertSame('/api/v1/sequences/3/draft', $this->http->last()['path']);
+
+        // version is sent only when given.
+        $client->sequences->listSteps(3, 'live');
+        self::assertSame('/api/v1/sequences/3/steps', $this->http->last()['path']);
+        self::assertSame(['version' => 'live'], $this->http->last()['query']);
+
+        $client->sequences->listSteps(3);
+        self::assertSame([], $this->http->last()['query']);
+
+        $client->sequences->getStep(3, 9, version: 'draft');
+        self::assertSame('/api/v1/sequences/3/steps/9', $this->http->last()['path']);
+        self::assertSame(['version' => 'draft'], $this->http->last()['query']);
+
+        $client->sequences->get(3, includeSteps: true, version: 'live');
+        self::assertSame(['include_steps' => 'true', 'version' => 'live'], $this->http->last()['query']);
+    }
+
     // --- Topics -----------------------------------------------------------------
 
     public function testTopics(): void
