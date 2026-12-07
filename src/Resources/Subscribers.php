@@ -9,7 +9,8 @@ final class Subscribers extends BaseResource
     /**
      * List subscribers, 250 per page with `pagination` metadata.
      *
-     * Filters: is_active, source, created_after, created_before, tags (AND
+     * Filters: is_active, source, signup_campaign (exact match, Broadcast
+     * 3.15+), created_after, created_before, tags (AND
      * logic), email (partial, case-insensitive), confirmation_status,
      * custom_data (JSONB containment).
      *
